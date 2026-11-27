@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Squishy Shop Tycoon 🛍️✨ - Loja & ASMR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-display: 'Fredoka', cursive, sans-serif;
+            --font-body: 'Nunito', sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: var(--font-body);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            transition: background 0.6s ease, color 0.4s ease;
+        }
+        h1, h2, h3, .font-display {
+            font-family: var(--font-display);
+        }
+
+        /* Cenários da Loja */
+        .scene-pastel {
+            background: linear-gradient(135deg, #ffe4e6 0%, #f3e8ff 50%, #e0f2fe 100%);
+            color: #4a354f;
+        }
+        .scene-studio {
+            background: linear-gradient(160deg, #fce7f3 0%, #fbcfe8 40%, #ddd6fe 100%);
+            color: #502248;
+        }
+        .scene-neon {
+            background: radial-gradient(circle at 25% 20%, #3b0764 0%, #1e1b4b 55%, #090d16 100%);
+            color: #f8fafc;
+        }
+        .scene-cafe {
+            background: repeating-linear-gradient(
+                90deg,
+                #e6ccb2 0px,
+                #ddb892 48px,
+                #d4a373 96px,
+                #e6ccb2 144px
+            );
+            color: #3e2723;
+        }
+
+        /* Painéis estilo Marshmallow / Vidro Tátil */
+        .shop-panel {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 30px -6px rgba(139, 92, 246, 0.14), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+        }
+        .scene-neon .shop-panel {
+            background: rgba(30, 27, 75, 0.78);
+            border: 2px solid rgba(192, 132, 252, 0.35);
+            box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.12);
+        }
+        .scene-cafe .shop-panel {
+            background: rgba(255, 251, 245, 0.90);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 28px -6px rgba(62, 39, 35, 0.25);
+        }
+
+        /* Botão estilo goma / marshmallow */
+        .gummy-btn {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .gummy-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+        }
+        .gummy-btn:active:not(:disabled) {
+            transform: translateY(2px) scale(0.95, 0.90);
+        }
+        .gummy-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Barra de rolagem estilizada da loja */
+        .shop-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .shop-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 999px;
+        }
+        .shop-scroll::-webkit-scrollbar-thumb {
+            background: rgba(236, 72, 153, 0.35);
+            border-radius: 999px;
+        }
+
+        #canvas-stage {
+            touch-action: none;
+            cursor: grab;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        #canvas-stage:active {
+            cursor: grabbing;
+        }
+
+        @keyframes feverPulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.03); filter: brightness(1.12); }
+        }
+        .fever-active {
+            animation: feverPulse 0.7s ease-in-out infinite;
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.55) !important;
+            border-color: #fbbf24 !important;
+        }
+    </style>
+</head>
+<body class="scene-pastel min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
+
+    <!-- TELA INICIAL SOBREPOSTA ANTES DE COMEÇAR -->
+    <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/30 backdrop-blur-md transition-opacity duration-300">
+        <div class="shop-panel rounded-[2.25rem] max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-white/90">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-pink-500 via-fuchsia-500 to-amber-400 flex items-center justify-center text-4xl shadow-lg shadow-pink-500/30">
+                🛍️
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500 bg-clip-text text-transparent mb-2">
+                Squishy Shop Tycoon
+            </h2>
+            <p class="text-xs sm:text-sm opacity-80 font-bold mb-5 leading-relaxed">
+                Aperte squishies virais com física ASMR para ganhar dinheiro, ative o Modo Fever e use as abas da loja para colecionar novos squishies, upgrades e cenários!
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 mb-6 text-center">
+                <div class="rounded-2xl p-2.5 bg-white/55 border border-white/80">
+                    <div class="text-xl mb-0.5">👆</div>
+                    <div class="text-[11px] font-black">Aperte & Ganhe</div>
+                </div>
+                <div class="rounded-2xl p-2.5 bg-white/55 border border-white/80">
+                    <div class="text-xl mb-0.5">🧸</div>
+                    <div class="text-[11px] font-black">8 Squishies</div>
+                </div>
+                <div class="rounded-2xl p-2.5 bg-white/55 border border-white/80">
+                    <div class="text-xl mb-0.5">🔥</div>
+                    <div class="text-[11px] font-black">Modo Fever</div>
+                </div>
+            </div>
+
+            <button id="btn-start-game" class="gummy-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 text-white font-display text-lg sm:text-xl font-bold shadow-lg shadow-pink-500/35">
+                Abrir Minha Loja ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- HUD SUPERIOR DA LOJA -->
+    <header class="w-full max-w-7xl mx-auto px-3 pt-2.5 pb-1.5 sm:px-6 flex flex-wrap items-center justify-between gap-2 z-20 flex-shrink-0">
+        <!-- Título & Marca -->
+        <div class="shop-panel rounded-2xl px-3.5 py-1.5 flex items-center gap-2.5">
+            <span class="text-xl sm:text-2xl">🛍️</span>
+            <div>
+                <h1 class="text-base sm:text-xl font-bold leading-tight bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500 bg-clip-text text-transparent">
+                    Squishy Shop Tycoon
+                </h1>
+                <p class="text-[10px] sm:text-xs font-bold opacity-70 hidden sm:block">Aperte, ganhe moedas & expanda sua loja</p>
+            </div>
+        </div>
+
+        <!-- Métricas Financeiras: Saldo, Ganho/Aperto, Renda/s -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="shop-panel rounded-2xl px-3.5 py-1.5 flex items-center gap-2">
+                <span class="text-lg sm:text-xl">💰</span>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-65">Caixa da Loja</div>
+                    <div id="hud-money" class="text-sm sm:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none">R$ 0</div>
+                </div>
+            </div>
+
+            <div class="shop-panel rounded-2xl px-3 py-1.5 flex items-center gap-2">
+                <span class="text-base sm:text-lg">👆</span>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-65">Por Aperto</div>
+                    <div id="hud-per-click" class="text-xs sm:text-sm font-black text-pink-600 dark:text-pink-400 leading-none">R$ 1</div>
+                </div>
+            </div>
+
+            <div class="shop-panel rounded-2xl px-3 py-1.5 flex items-center gap-2">
+                <span class="text-base sm:text-lg">📱</span>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-65">Seguidores/s</div>
+                    <div id="hud-per-sec" class="text-xs sm:text-sm font-black text-purple-600 dark:text-purple-400 leading-none">R$ 0/s</div>
+                </div>
+            </div>
+
+            <!-- Progresso da Coleção -->
+            <div class="shop-panel rounded-2xl px-3 py-1.5 hidden sm:flex items-center gap-2">
+                <span class="text-lg">🧸</span>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-65">Coleção</div>
+                    <div id="hud-collection" class="text-sm font-black leading-none">1 / 8</div>
+                </div>
+            </div>
+
+            <!-- Botões Som & Reset -->
+            <div class="flex items-center gap-1.5">
+                <button id="btn-audio" title="Som ASMR & Caixa" class="gummy-btn shop-panel w-10 h-10 rounded-2xl flex items-center justify-center text-lg">
+                    🔊
+                </button>
+                <button id="btn-reset" title="Reiniciar Progresso da Loja" class="gummy-btn shop-panel w-10 h-10 rounded-2xl flex items-center justify-center text-sm opacity-80 hover:opacity-100">
+                    🔄
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL: BANCADA INTERATIVA (ESQUERDA) + LOJA TYCOON (DIREITA) -->
+    <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-3 sm:px-6 pb-3 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+        <!-- COLUNA ESQUERDA (7 cols): BANCADA DE SQUISHY & HYPE VIRAL -->
+        <section class="lg:col-span-7 flex flex-col justify-between gap-2.5 min-h-0">
+            <!-- Barra Superior da Bancada: Info do Squishy Atual + Medidor de Fever Mode -->
+            <div id="hype-panel" class="shop-panel rounded-3xl p-3 sm:p-3.5 transition-all flex-shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="active-emoji" class="text-2xl sm:text-3xl">🍞</span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 id="active-name" class="text-base sm:text-xl font-bold leading-tight">Pãozinho Kawaii Toast</h2>
+                                <span id="active-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-300">
+                                    Slow-Rising
+                                </span>
+                            </div>
+                            <p id="active-desc" class="text-xs opacity-75">Espuma macia que afunda devagar e rende moedas a cada aperto!</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge do Multiplicador Fever -->
+                    <div id="fever-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40">
+                        🔥 Hype: 1x
+                    </div>
+                </div>
+
+                <!-- Barra de Combo ASMR / Hype Viral -->
+                <div class="w-full h-3.5 bg-black/10 rounded-full overflow-hidden p-0.5 relative">
+                    <div id="hype-bar" class="h-full rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-orange-500 transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-bold opacity-75 mt-1">
+                    <span id="hype-status">Aperte rápido para ativar o Modo Viral (2x Moedas)!</span>
+                    <span id="total-squishes-label">0 apertos totais</span>
+                </div>
+            </div>
+
+            <!-- Palco Central do Canvas Soft-Body com Dimensões Estáveis -->
+            <div id="canvas-container" class="shop-panel rounded-[2.25rem] w-full flex-1 min-h-[290px] max-h-[410px] relative overflow-hidden">
+                <!-- Etiqueta de preço/ganho na bancada -->
+                <div class="absolute top-3 left-3.5 z-10 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold pointer-events-none">
+                    💵 +<span id="stage-earn-tag">R$ 1</span> / aperto
+                </div>
+
+                <!-- Dica rápida -->
+                <div id="stage-hint" class="absolute top-3 right-3.5 z-10 px-3 py-1 rounded-full bg-white/50 dark:bg-black/25 text-[11px] font-bold opacity-80 pointer-events-none">
+                    👆 Clique ou arraste para amassar!
+                </div>
+
+                <canvas id="canvas-stage" width="640" height="440"></canvas>
+
+                <!-- Botão de "Apertar Forte" para acessibilidade / combo rápido -->
+                <button id="btn-super-squish" class="gummy-btn z-10 absolute bottom-3.5 right-3.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-pink-500/30 flex items-center gap-1.5">
+                    <span>✨</span> Apertaço!
+                </button>
+            </div>
+        </section>
+
+        <!-- COLUNA DIREITA (5 cols): LOJA DE SQUISHIES, UPGRADES & CENÁRIOS -->
+        <aside class="lg:col-span-5 shop-panel rounded-3xl p-3 sm:p-3.5 flex flex-col min-h-[340px] lg:min-h-0 lg:h-full">
+            <!-- Abas da Loja -->
+            <div class="grid grid-cols-3 gap-1.5 bg-black/5 p-1 rounded-2xl mb-3">
+                <button data-tab="squishies" class="tab-btn gummy-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm">
+                    🧸 Squishies
+                </button>
+                <button data-tab="upgrades" class="tab-btn gummy-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold opacity-75 hover:opacity-100">
+                    ⚡ Upgrades
+                </button>
+                <button data-tab="scenes" class="tab-btn gummy-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold opacity-75 hover:opacity-100">
+                    🎨 Cenários
+                </button>
+            </div>
+
+            <!-- Conteúdo Dinâmico da Aba Selecionada -->
+            <div id="tab-content-squishies" class="shop-scroll flex-1 overflow-y-auto pr-1 flex flex-col gap-2.5">
+                <!-- Lista dos 8 squishies gerada via JS -->
+            </div>
+
+            <div id="tab-content-upgrades" class="shop-scroll hidden flex-1 overflow-y-auto pr-1 flex flex-col gap-2.5">
+                <!-- Lista de upgrades tycoon gerada via JS -->
+            </div>
+
+            <div id="tab-content-scenes" class="shop-scroll hidden flex-1 overflow-y-auto pr-1 flex flex-col gap-2.5">
+                <!-- Lista de cenários da loja gerada via JS -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal de Confirmação de Reset (sem alert/confirm nativo) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="shop-panel rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl">
+            <div class="text-4xl mb-2">🥺</div>
+            <h3 class="text-xl font-bold mb-1">Reiniciar sua Loja?</h3>
+            <p class="text-xs opacity-80 mb-4">Isso vai zerar suas moedas, squishies desbloqueados e upgrades para começar uma nova loja do zero.</p>
+            <div class="flex gap-2 justify-center">
+                <button id="btn-cancel-reset" class="gummy-btn px-4 py-2 rounded-xl bg-black/10 font-bold text-sm">Cancelar</button>
+                <button id="btn-confirm-reset" class="gummy-btn px-4 py-2 rounded-xl bg-rose-500 text-white font-bold text-sm shadow-md">Sim, Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * SQUISHY SHOP TYCOON - MOTOR FÍSICO SOFT-BODY, ÁUDIO ASMR & SISTEMA TYCOON
+     * ============================================================================
+     */
+
+    // Formatação monetária brasileira limpa (ex: R$ 1.400 ou R$ 12,5 mil)
+    function formatMoney(val) {
+        if (val >= 1_000_000) {
+            return 'R$ ' + (val / 1_000_000).toFixed(2).replace('.', ',') + ' mi';
+        }
+        if (val >= 100_000) {
+            return 'R$ ' + (val / 1_000).toFixed(1).replace('.', ',') + ' mil';
+        }
+        return 'R$ ' + Math.floor(val).toLocaleString('pt-BR');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 1. CATÁLOGO DE SQUISHIES VIRAIS, UPGRADES E CENÁRIOS DA LOJA
+    // ----------------------------------------------------------------------------
+    const SQUISHY_CATALOG = [
+        {
+            id: 'kawaii-bun',
+            name: 'Pãozinho Kawaii Toast',
+            emoji: '🍞',
+            badge: 'Slow-Rising',
+            desc: 'Espuma macia que afunda devagar e rende moedas a cada aperto!',
+            price: 0,
+            baseEarn: 1,
+            stiffness: 0.055,
+            damping: 0.88,
+            soundType: 'foam',
+            primaryColor: '#fde68a',
+            secondaryColor: '#f59e0b',
+            glowColor: 'rgba(245, 158, 11, 0.45)'
+        },
+        {
+            id: 'swiss-cheese',
+            name: 'Queijo Suíço Esponja',
+            emoji: '🧀',
+            badge: 'Esponja Elástica',
+            desc: 'Cheio de furinhos e super elástico para apertos rápidos.',
+            price: 60,
+            baseEarn: 3,
+            stiffness: 0.085,
+            damping: 0.85,
+            soundType: 'foam',
+            primaryColor: '#fef08a',
+            secondaryColor: '#eab308',
+            glowColor: 'rgba(234, 179, 8, 0.45)'
+        },
+        {
+            id: 'glazed-donut',
+            name: 'Donut Glaceado Pink',
+            emoji: '🍩',
+            badge: 'Cobertura Glossy',
+            desc: 'Cobertura rosa brilhante com granulados coloridos.',
+            price: 220,
+            baseEarn: 8,
+            stiffness: 0.075,
+            damping: 0.86,
+            soundType: 'jelly',
+            primaryColor: '#fbcfe8',
+            secondaryColor: '#ec4899',
+            glowColor: 'rgba(236, 72, 153, 0.45)'
+        },
+        {
+            id: 'orbeez-ball',
+            name: 'Bolinha Orbeez Mesh',
+            emoji: '🫧',
+            badge: 'Pérolas Interativas',
+            desc: 'Pérolas coloridas que se espalham dentro da rede ao apertar!',
+            price: 650,
+            baseEarn: 20,
+            stiffness: 0.11,
+            damping: 0.82,
+            soundType: 'bubble',
+            primaryColor: '#bae6fd',
+            secondaryColor: '#3b82f6',
+            glowColor: 'rgba(59, 130, 246, 0.45)'
+        },
+        {
+            id: 'giant-strawberry',
+            name: 'Morango Gigante Glossy',
+            emoji: '🍓',
+            badge: 'Frutinha Viral',
+            desc: 'Morango suculento com sementinhas e folhas verdinhas.',
+            price: 1800,
+            baseEarn: 52,
+            stiffness: 0.08,
+            damping: 0.85,
+            soundType: 'jelly',
+            primaryColor: '#fda4af',
+            secondaryColor: '#e11d48',
+            glowColor: 'rgba(225, 29, 72, 0.45)'
+        },
+        {
+            id: 'taba-paw',
+            name: 'Patinha de Gato Taba',
+            emoji: '🐾',
+            badge: 'Taba Squishy',
+            desc: 'O queridinho viral! Almofadinhas macias e física gelatinosa.',
+            price: 5200,
+            baseEarn: 140,
+            stiffness: 0.068,
+            damping: 0.87,
+            soundType: 'jelly',
+            primaryColor: '#f5d0fe',
+            secondaryColor: '#c026d3',
+            glowColor: 'rgba(192, 38, 211, 0.5)'
+        },
+        {
+            id: 'kawaii-axolotl',
+            name: 'Axolote Pastel Fofo',
+            emoji: '🦎',
+            badge: 'Edição Pastel',
+            desc: 'Brânquias fofas que balançam e rosto kawaii super expressivo.',
+            price: 15000,
+            baseEarn: 380,
+            stiffness: 0.072,
+            damping: 0.86,
+            soundType: 'foam',
+            primaryColor: '#fecdd3',
+            secondaryColor: '#fb7185',
+            glowColor: 'rgba(251, 113, 133, 0.5)'
+        },
+        {
+            id: 'jelly-cube',
+            name: 'Cubo Jelly Galaxy Edition',
+            emoji: '🌌',
+            badge: 'Raro Cósmico',
+            desc: 'Cubo gelatinoso estelar com planetas e estrelas flutuantes!',
+            price: 42000,
+            baseEarn: 1050,
+            stiffness: 0.09,
+            damping: 0.84,
+            soundType: 'bubble',
+            primaryColor: '#a5b4fc',
+            secondaryColor: '#6d28d9',
+            glowColor: 'rgba(139, 92, 246, 0.6)'
+        }
+    ];
+
+    const UPGRADE_CATALOG = [
+        {
+            id: 'squeezePower',
+            name: 'Força do Aperto',
+            icon: '💪',
+            desc: 'Aumenta o ganho base por aperto em +45% por nível.',
+            baseCost: 25,
+            costMult: 1.55,
+            maxLevel: 25
+        },
+        {
+            id: 'autoFollowers',
+            name: 'Seguidores ASMR',
+            icon: '📱',
+            desc: 'Gera renda passiva automática por segundo na sua loja.',
+            baseCost: 45,
+            costMult: 1.6,
+            maxLevel: 25
+        },
+        {
+            id: 'viralFever',
+            name: 'Hype Viral TikTok',
+            icon: '🔥',
+            desc: 'Aumenta o multiplicador e a duração do Modo Fever.',
+            baseCost: 120,
+            costMult: 1.75,
+            maxLevel: 15
+        },
+        {
+            id: 'vipShowcase',
+            name: 'Vitrine VIP da Loja',
+            icon: '✨',
+            desc: 'Multiplica todo o lucro (apertos + passivo) em +15% por nível.',
+            baseCost: 300,
+            costMult: 1.85,
+            maxLevel: 20
+        }
+    ];
+
+    const SCENE_CATALOG = [
+        {
+            id: 'scene-pastel',
+            name: 'Bancada Pastel',
+            icon: '🌸',
+            bonusText: 'Cenário Inicial',
+            desc: 'Clima suave e aconchegante para começar sua loja.',
+            price: 0
+        },
+        {
+            id: 'scene-studio',
+            name: 'Estúdio ASMR Rosa',
+            icon: '🎀',
+            bonusText: '+25% Hype Viral',
+            desc: 'Enche a barra de Hype Viral mais rápido a cada aperto.',
+            price: 450
+        },
+        {
+            id: 'scene-cafe',
+            name: 'Cafeteria Kawaii',
+            icon: '☕',
+            bonusText: '+20% Renda Passiva',
+            desc: 'Clientes adoram visitar sua vitrine e geram mais renda.',
+            price: 2400
+        },
+        {
+            id: 'scene-neon',
+            name: 'Vitrine Neon Gamer',
+            icon: '💜',
+            bonusText: '+30% Lucro Geral',
+            desc: 'Iluminação noturna vibrante que valoriza todos os apertos.',
+            price: 12000
+        }
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 2. SINTETIZADOR DE ÁUDIO ASMR & CAIXA REGISTRADORA (WEB AUDIO API)
+    // ----------------------------------------------------------------------------
+    class ASMRSoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.muted = false;
+            this.lastSquishTime = 0;
+        }
+
+        ensureContext() {
+            if (this.muted) return null;
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    this.ctx = new AudioCtx();
+                }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+        }
+
+        toggleMute() {
+            this.muted = !this.muted;
+            return this.muted;
+        }
+
+        playSquish(type = 'foam', pitchScale = 1, intensity = 0.6) {
+            const nowMs = performance.now();
+            if (nowMs - this.lastSquishTime < 65) return;
+            this.lastSquishTime = nowMs;
+
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+
+            try {
+                const now = ctx.currentTime;
+                const dur = type === 'bubble' ? 0.08 : 0.14;
+
+                // Ruído filtrado para simular espuma / gelatina / bolhas
+                const bufferSize = Math.floor(ctx.sampleRate * dur);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    const env = Math.sin((i / bufferSize) * Math.PI);
+                    data[i] = (Math.random() * 2 - 1) * env;
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                if (type === 'bubble') {
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(520 * pitchScale, now);
+                    filter.frequency.exponentialRampToValueAtTime(1180 * pitchScale, now + dur);
+                    filter.Q.value = 6;
+                } else if (type === 'jelly') {
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(420 * pitchScale, now);
+                    filter.frequency.exponentialRampToValueAtTime(860 * pitchScale, now + dur * 0.6);
+                    filter.frequency.exponentialRampToValueAtTime(320, now + dur);
+                    filter.Q.value = 3.5;
+                } else {
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(680 * pitchScale, now);
+                    filter.frequency.exponentialRampToValueAtTime(240, now + dur);
+                    filter.Q.value = 1.5;
+                }
+
+                const gain = ctx.createGain();
+                const vol = Math.min(0.22, 0.06 + intensity * 0.14);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                noise.start(now);
+                noise.stop(now + dur);
+            } catch (_) {
+                // Ignora bloqueios de áudio antes de interação do usuário
+            }
+        }
+
+        playPop(freq = 440, duration = 0.12) {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * 0.75, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + duration * 0.7);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (_) {}
+        }
+
+        playCashRegister() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+
+            try {
+                const notes = [587.33, 880, 1174.66]; // D5, A5, D6
+                notes.forEach((f, idx) => {
+                    const now = ctx.currentTime + idx * 0.055;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.09, now + 0.012);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.23);
+                });
+            } catch (_) {}
+        }
+    }
+
+    const soundEngine = new ASMRSoundEngine();
+
+    // ----------------------------------------------------------------------------
+    // 3. ESTADO DO JOGO, PERSISTÊNCIA E CÁLCULOS ECONÔMICOS
+    // ----------------------------------------------------------------------------
+    const SAVE_KEY = 'squishy_shop_tycoon_save_v1';
+
+    function createDefaultState() {
+        return {
+            money: 0,
+            totalEarned: 0,
+            totalSquishes: 0,
+            unlockedSquishies: ['kawaii-bun'],
+            activeSquishyId: 'kawaii-bun',
+            upgrades: {
+                squeezePower: 0,
+                autoFollowers: 0,
+                viralFever: 0,
+                vipShowcase: 0
+            },
+            unlockedScenes: ['scene-pastel'],
+            activeSceneId: 'scene-pastel',
+            hype: 0,
+            feverActive: false,
+            feverTimer: 0
+        };
+    }
+
+    let gameState = createDefaultState();
+
+    function loadGame() {
+        const defaults = createDefaultState();
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) {
+                gameState = defaults;
+                return;
+            }
+            const parsed = JSON.parse(raw);
+            gameState = {
+                ...defaults,
+                ...parsed,
+                upgrades: {
+                    ...defaults.upgrades,
+                    ...(parsed && parsed.upgrades ? parsed.upgrades : {})
+                }
+            };
+
+            if (!Array.isArray(gameState.unlockedSquishies) || gameState.unlockedSquishies.length === 0) {
+                gameState.unlockedSquishies = ['kawaii-bun'];
+            }
+            if (!SQUISHY_CATALOG.some(s => s.id === gameState.activeSquishyId)) {
+                gameState.activeSquishyId = gameState.unlockedSquishies[0];
+            }
+            if (!Array.isArray(gameState.unlockedScenes) || gameState.unlockedScenes.length === 0) {
+                gameState.unlockedScenes = ['scene-pastel'];
+            }
+            if (!SCENE_CATALOG.some(s => s.id === gameState.activeSceneId)) {
+                gameState.activeSceneId = 'scene-pastel';
+            }
+            gameState.money = Math.max(0, Number(gameState.money) || 0);
+            gameState.totalEarned = Math.max(0, Number(gameState.totalEarned) || 0);
+            gameState.totalSquishes = Math.max(0, Number(gameState.totalSquishes) || 0);
+            gameState.hype = Math.max(0, Math.min(100, Number(gameState.hype) || 0));
+            gameState.feverTimer = Math.max(0, Math.min(100, Number(gameState.feverTimer) || 0));
+        } catch (_) {
+            gameState = defaults;
+        }
+    }
+
+    function saveGame() {
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+        } catch (_) {}
+    }
+
+    function getActiveSquishy() {
+        return SQUISHY_CATALOG.find(s => s.id === gameState.activeSquishyId) || SQUISHY_CATALOG[0];
+    }
+
+    function getUpgradeCost(upg) {
+        const lvl = gameState.upgrades[upg.id] || 0;
+        return Math.round(upg.baseCost * Math.pow(upg.costMult, lvl));
+    }
+
+    function getFeverMultiplier() {
+        if (!gameState.feverActive) return 1;
+        return 2 + (gameState.upgrades.viralFever || 0) * 0.25;
+    }
+
+    function getGlobalMultiplier() {
+        const vipBonus = 1 + (gameState.upgrades.vipShowcase || 0) * 0.15;
+        const neonBonus = gameState.activeSceneId === 'scene-neon' ? 1.30 : 1;
+        return vipBonus * neonBonus * getFeverMultiplier();
+    }
+
+    function getEarnPerClick() {
+        const sq = getActiveSquishy();
+        const powerBonus = 1 + (gameState.upgrades.squeezePower || 0) * 0.45;
+        return Math.max(1, Math.round(sq.baseEarn * powerBonus * getGlobalMultiplier()));
+    }
+
+    function getPassiveIncomePerSec() {
+        const followersLvl = gameState.upgrades.autoFollowers || 0;
+        if (followersLvl <= 0) return 0;
+
+        // Soma uma fração do valor dos squishies desbloqueados para a loja parecer viva
+        const unlockedBonus = gameState.unlockedSquishies.reduce((acc, id) => {
+            const sq = SQUISHY_CATALOG.find(s => s.id === id);
+            return acc + (sq ? sq.baseEarn * 0.35 : 0);
+        }, 0);
+
+        const basePassive = followersLvl * (2 + unlockedBonus);
+        const cafeBonus = gameState.activeSceneId === 'scene-cafe' ? 1.20 : 1;
+        const vipBonus = 1 + (gameState.upgrades.vipShowcase || 0) * 0.15;
+        const feverBoost = gameState.feverActive ? 1.5 : 1;
+
+        return Math.max(1, Math.round(basePassive * cafeBonus * vipBonus * feverBoost));
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. MOTOR DE FÍSICA SOFT-BODY ESTÁVEL (OFFSETS RELATIVOS COM CLAMPING RÍGIDO)
+    // ----------------------------------------------------------------------------
+    const STAGE_WIDTH = 640;
+    const STAGE_HEIGHT = 440;
+    const FIXED_BASE_RADIUS = 115;
+    const MAX_NODE_OFFSET = 45;
+
+    class SoftBodySquishy {
+        constructor(numNodes = 52) {
+            this.numNodes = numNodes;
+            this.nodes = [];
+            this.centerX = STAGE_WIDTH / 2;
+            this.centerY = STAGE_HEIGHT / 2 + 8;
+            this.baseRadius = FIXED_BASE_RADIUS;
+            this.currentSquishy = getActiveSquishy();
+
+            this.innerParticles = [];
+            this.floatingEffects = []; // Moedas flutuantes (+R$) e corações
+            this.squeezeAmount = 0;
+            this.blushIntensity = 0;
+
+            this.initMesh();
+        }
+
+        initMesh() {
+            this.nodes = [];
+            for (let i = 0; i < this.numNodes; i++) {
+                const angle = (i / this.numNodes) * Math.PI * 2;
+                this.nodes.push({
+                    angle: angle,
+                    baseR: this.baseRadius,
+                    offsetR: 0,      // Deslocamento estritamente relativo ao baseR (±MAX_NODE_OFFSET)
+                    vr: 0,
+                    angularOffset: 0,
+                    vAngle: 0
+                });
+            }
+            this.generateInnerParticles();
+        }
+
+        setSquishy(squishyObj) {
+            this.currentSquishy = squishyObj;
+            this.baseRadius = FIXED_BASE_RADIUS;
+            for (let i = 0; i < this.numNodes; i++) {
+                const a = this.nodes[i].angle;
+                this.nodes[i].baseR = this.getShapeRadiusAtAngle(squishyObj.id, a);
+                this.nodes[i].offsetR = 0;
+                this.nodes[i].vr = (Math.random() - 0.5) * 10;
+                this.nodes[i].angularOffset = 0;
+                this.nodes[i].vAngle = 0;
+            }
+            this.generateInnerParticles();
+        }
+
+        getShapeRadiusAtAngle(id, a) {
+            const R = FIXED_BASE_RADIUS;
+            switch (id) {
+                case 'taba-paw': {
+                    const deg = ((a * 180 / Math.PI) + 360) % 360;
+                    let r = R * 0.92;
+                    if (deg > 20 && deg < 160) {
+                        r += Math.sin((deg - 20) * Math.PI / 140) * (R * 0.14);
+                    }
+                    if (deg >= 200 && deg <= 340) {
+                        const t = (deg - 200) / 140;
+                        const toeBump = Math.abs(Math.sin(t * Math.PI * 4));
+                        r += toeBump * (R * 0.22);
+                    }
+                    return r;
+                }
+                case 'kawaii-bun': {
+                    const cos = Math.cos(a);
+                    const sin = Math.sin(a);
+                    const n = 3.2;
+                    const superR = R * 0.96 / Math.pow(Math.pow(Math.abs(cos), n) + Math.pow(Math.abs(sin), n), 1 / n);
+                    const topArch = sin < 0 ? Math.abs(sin) * (R * 0.1) : 0;
+                    return superR + topArch;
+                }
+                case 'giant-strawberry': {
+                    const sin = Math.sin(a);
+                    const cos = Math.cos(a);
+                    if (sin > 0) {
+                        return R * (1.02 - 0.22 * Math.pow(sin, 1.4));
+                    } else {
+                        return R * (1.02 + 0.12 * Math.abs(cos) * Math.abs(sin));
+                    }
+                }
+                case 'kawaii-axolotl': {
+                    const cos = Math.cos(a);
+                    const sin = Math.sin(a);
+                    let r = R * (0.94 + 0.14 * Math.abs(cos));
+                    const side = Math.abs(cos);
+                    if (side > 0.72 && sin < 0.35 && sin > -0.65) {
+                        const gillWave = Math.abs(Math.sin(sin * 16));
+                        r += gillWave * (R * 0.24);
+                    }
+                    return r;
+                }
+                case 'swiss-cheese': {
+                    const tri = Math.cos(3 * (a + 0.25));
+                    return R * (0.92 + 0.18 * tri);
+                }
+                case 'jelly-cube': {
+                    const cos = Math.cos(a);
+                    const sin = Math.sin(a);
+                    const n = 4.5;
+                    return (R * 0.95) / Math.pow(Math.pow(Math.abs(cos), n) + Math.pow(Math.abs(sin), n), 1 / n);
+                }
+                default:
+                    return R;
+            }
+        }
+
+        generateInnerParticles() {
+            this.innerParticles = [];
+            const id = this.currentSquishy.id;
+
+            if (id === 'orbeez-ball') {
+                const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff70a6', '#38bdf8'];
+                for (let i = 0; i < 42; i++) {
+                    const dist = Math.sqrt(Math.random()) * (FIXED_BASE_RADIUS * 0.76);
+                    const ang = Math.random() * Math.PI * 2;
+                    this.innerParticles.push({
+                        baseX: Math.cos(ang) * dist,
+                        baseY: Math.sin(ang) * dist,
+                        x: Math.cos(ang) * dist,
+                        y: Math.sin(ang) * dist,
+                        vx: 0,
+                        vy: 0,
+                        size: 9 + Math.random() * 5,
+                        color: colors[i % colors.length],
+                        type: 'orbeez'
+                    });
+                }
+            } else if (id === 'jelly-cube') {
+                const galaxyItems = ['🪐', '⭐', '✨', '🌙', '💫', '🔮'];
+                for (let i = 0; i < 15; i++) {
+                    const dist = Math.sqrt(Math.random()) * (FIXED_BASE_RADIUS * 0.64);
+                    const ang = Math.random() * Math.PI * 2;
+                    this.innerParticles.push({
+                        baseX: Math.cos(ang) * dist,
+                        baseY: Math.sin(ang) * dist,
+                        x: Math.cos(ang) * dist,
+                        y: Math.sin(ang) * dist,
+                        vx: 0,
+                        vy: 0,
+                        size: 15 + Math.random() * 5,
+                        emoji: galaxyItems[i % galaxyItems.length],
+                        rot: Math.random() * Math.PI * 2,
+                        type: 'galaxy'
+                    });
+                }
+            } else {
+                for (let i = 0; i < 24; i++) {
+                    const dist = Math.sqrt(Math.random()) * (FIXED_BASE_RADIUS * 0.74);
+                    const ang = Math.random() * Math.PI * 2;
+                    this.innerParticles.push({
+                        baseX: Math.cos(ang) * dist,
+                        baseY: Math.sin(ang) * dist,
+                        x: Math.cos(ang) * dist,
+                        y: Math.sin(ang) * dist,
+                        vx: 0,
+                        vy: 0,
+                        size: 2 + Math.random() * 2.5,
+                        phase: Math.random() * Math.PI * 2,
+                        type: 'glitter'
+                    });
+                }
+            }
+        }
+
+        applySquishForce(px, py, dx, dy, isHolding) {
+            const relX = px - this.centerX;
+            const relY = py - this.centerY;
+            const distFromCenter = Math.hypot(relX, relY);
+
+            if (distFromCenter > FIXED_BASE_RADIUS * 1.48) return false;
+
+            const pointerAngle = Math.atan2(relY, relX);
+            const pushStrength = isHolding ? 1.0 : 0.72;
+
+            for (let i = 0; i < this.numNodes; i++) {
+                const node = this.nodes[i];
+                let angleDiff = node.angle - pointerAngle;
+                while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+                const absDiff = Math.abs(angleDiff);
+
+                if (absDiff < 1.15) {
+                    const falloff = Math.cos((absDiff / 1.15) * (Math.PI / 2));
+                    const targetOffset = -falloff * MAX_NODE_OFFSET * pushStrength;
+                    node.vr += (targetOffset - node.offsetR) * 0.34;
+                } else {
+                    const bulgeFactor = Math.sin(((absDiff - 1.15) / (Math.PI - 1.15)) * Math.PI);
+                    const targetOffset = bulgeFactor * (MAX_NODE_OFFSET * 0.48) * pushStrength;
+                    node.vr += (targetOffset - node.offsetR) * 0.22;
+                }
+
+                // Limita velocidade radial e deslocamento angular para evitar qualquer instabilidade
+                node.vr = Math.max(-18, Math.min(18, node.vr));
+                node.vAngle += (dx * -Math.sin(node.angle) + dy * Math.cos(node.angle)) * 0.00014;
+                node.vAngle = Math.max(-0.04, Math.min(0.04, node.vAngle));
+            }
+
+            for (const p of this.innerParticles) {
+                const pdx = p.x - relX;
+                const pdy = p.y - relY;
+                const pDist = Math.hypot(pdx, pdy);
+                if (pDist < 90 && pDist > 0.1) {
+                    const force = (1 - pDist / 90) * 5.8;
+                    p.vx += (pdx / pDist) * force;
+                    p.vy += (pdy / pDist) * force;
+                }
+            }
+
+            this.squeezeAmount = Math.min(1, this.squeezeAmount + 0.16);
+            this.blushIntensity = Math.min(1, this.blushIntensity + 0.14);
+            return true;
+        }
+
+        spawnMoneyPopup(x, y, amountText, isFever = false) {
+            this.floatingEffects.push({
+                x: x + (Math.random() - 0.5) * 24,
+                y: y - 10,
+                vx: (Math.random() - 0.5) * 1.4,
+                vy: -2.4 - Math.random() * 1.1,
+                life: 1.0,
+                text: amountText,
+                isFever: isFever,
+                kind: 'money'
+            });
+
+            const icons = isFever ? ['🔥', '💰', '✨', '💖'] : ['✨', '💖', '🪙'];
+            for (let i = 0; i < (isFever ? 3 : 1); i++) {
+                const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.0;
+                const spd = 1.6 + Math.random() * 2.2;
+                this.floatingEffects.push({
+                    x: x + (Math.random() - 0.5) * 26,
+                    y: y + (Math.random() - 0.5) * 20,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 0.8,
+                    life: 0.95,
+                    icon: icons[Math.floor(Math.random() * icons.length)],
+                    size: 14 + Math.random() * 6,
+                    kind: 'emoji'
+                });
+            }
+        }
+
+        update(isInteracting, dt = 0.016) {
+            // Clamping rígido do delta-time (dt <= 0.033s) para estabilidade numérica absoluta
+            const clampedDt = Math.min(0.033, Math.max(0.004, dt));
+            const stepScale = clampedDt / 0.016667;
+
+            const sq = this.currentSquishy;
+            const stiffness = sq.stiffness;
+            const damping = Math.pow(sq.damping, stepScale);
+            let totalDeformation = 0;
+
+            for (let i = 0; i < this.numNodes; i++) {
+                const node = this.nodes[i];
+                const prev = this.nodes[(i - 1 + this.numNodes) % this.numNodes];
+                const next = this.nodes[(i + 1) % this.numNodes];
+
+                // Mola restauradora puxando offsetR estritamente de volta para 0
+                const springForce = -node.offsetR * stiffness * stepScale;
+                const neighborAvgOffset = (prev.offsetR + next.offsetR) * 0.5;
+                const tensionForce = (neighborAvgOffset - node.offsetR) * 0.16 * stepScale;
+
+                node.vr = (node.vr + springForce + tensionForce) * damping;
+                node.vr = Math.max(-22, Math.min(22, node.vr));
+                node.offsetR += node.vr * stepScale;
+
+                // Clamping rígido de deslocamento máximo (±45px) em torno de baseR
+                if (node.offsetR > MAX_NODE_OFFSET) {
+                    node.offsetR = MAX_NODE_OFFSET;
+                    if (node.vr > 0) node.vr = 0;
+                } else if (node.offsetR < -MAX_NODE_OFFSET) {
+                    node.offsetR = -MAX_NODE_OFFSET;
+                    if (node.vr < 0) node.vr = 0;
+                }
+
+                // Suavização angular rígida
+                node.vAngle = (node.vAngle - node.angularOffset * 0.10 * stepScale) * Math.pow(0.84, stepScale);
+                node.angularOffset = Math.max(-0.14, Math.min(0.14, node.angularOffset + node.vAngle * stepScale));
+
+                totalDeformation += Math.abs(node.offsetR);
+            }
+
+            const avgDeform = totalDeformation / this.numNodes;
+            if (!isInteracting) {
+                this.squeezeAmount = Math.min(1, avgDeform / 26);
+                this.blushIntensity = Math.max(0, this.blushIntensity - 0.025 * stepScale);
+            }
+
+            for (const p of this.innerParticles) {
+                const springBack = p.type === 'orbeez' ? 0.045 : 0.065;
+                p.vx = (p.vx + (p.baseX - p.x) * springBack * stepScale) * Math.pow(0.85, stepScale);
+                p.vy = (p.vy + (p.baseY - p.y) * springBack * stepScale) * Math.pow(0.85, stepScale);
+                p.x += p.vx * stepScale;
+                p.y += p.vy * stepScale;
+
+                const pAng = Math.atan2(p.y, p.x);
+                const pDist = Math.hypot(p.x, p.y);
+                const maxAllowed = this.getInterpolatedRadius(pAng) * 0.76;
+                if (pDist > maxAllowed && pDist > 0.1) {
+                    p.x = (p.x / pDist) * maxAllowed;
+                    p.y = (p.y / pDist) * maxAllowed;
+                }
+            }
+
+            for (let i = this.floatingEffects.length - 1; i >= 0; i--) {
+                const eff = this.floatingEffects[i];
+                eff.x += eff.vx * stepScale;
+                eff.y += eff.vy * stepScale;
+                eff.life -= (eff.kind === 'money' ? 0.018 : 0.025) * stepScale;
+                if (eff.life <= 0) {
+                    this.floatingEffects.splice(i, 1);
+                }
+            }
+        }
+
+        getInterpolatedRadius(angle) {
+            let norm = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const idx = Math.floor((norm / (Math.PI * 2)) * this.numNodes) % this.numNodes;
+            const node = this.nodes[idx];
+            return node.baseR + node.offsetR;
+        }
+
+        getVertices() {
+            const pts = [];
+            for (let i = 0; i < this.numNodes; i++) {
+                const n = this.nodes[i];
+                const a = n.angle + n.angularOffset;
+                const currentR = n.baseR + n.offsetR;
+                pts.push({
+                    x: this.centerX + Math.cos(a) * currentR,
+                    y: this.centerY + Math.sin(a) * currentR
+                });
+            }
+            return pts;
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. RENDERIZADOR CANVAS DE RESOLUÇÃO FIXA E ESTÁVEL (640x440)
+    // ----------------------------------------------------------------------------
+    class SquishyRenderer {
+        constructor(canvas, squishyPhysics) {
+            this.canvas = canvas;
+            this.ctx = canvas.getContext('2d');
+            this.physics = squishyPhysics;
+            this.time = 0;
+            this.dpr = 1;
+        }
+
+        initResolution() {
+            // Inicialização única da resolução interna fixa com dpr limitado a no máximo 2
+            this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.canvas.width = STAGE_WIDTH * this.dpr;
+            this.canvas.height = STAGE_HEIGHT * this.dpr;
+            this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+            this.physics.centerX = STAGE_WIDTH / 2;
+            this.physics.centerY = STAGE_HEIGHT / 2 + 8;
+            this.physics.baseRadius = FIXED_BASE_RADIUS;
+            this.physics.setSquishy(this.physics.currentSquishy);
+        }
+
+        traceSmoothPath(pts) {
+            const ctx = this.ctx;
+            ctx.beginPath();
+            const len = pts.length;
+            for (let i = 0; i < len; i++) {
+                const p0 = pts[i];
+                const p1 = pts[(i + 1) % len];
+                const midX = (p0.x + p1.x) / 2;
+                const midY = (p0.y + p1.y) / 2;
+                if (i === 0) {
+                    const prev = pts[len - 1];
+                    ctx.moveTo((prev.x + p0.x) / 2, (prev.y + p0.y) / 2);
+                }
+                ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
+            }
+            ctx.closePath();
+        }
+
+        render() {
+            this.time += 0.04;
+            const ctx = this.ctx;
+
+            // Reseta matriz de transformação para o sistema lógico fixo 640x440
+            ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+            ctx.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+
+            const sq = this.physics.currentSquishy;
+            const cx = this.physics.centerX;
+            const cy = this.physics.centerY;
+            const R = FIXED_BASE_RADIUS;
+            const pts = this.physics.getVertices();
+
+            // 1. Pratinho / Bandeja expositora da bancada
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + R * 1.05, R * 1.18, R * 0.27, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.stroke();
+
+            // Sombra de contato do squishy na bandeja
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + R * 1.03, R * (0.90 + this.physics.squeezeAmount * 0.14), R * 0.19, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(40, 15, 55, 0.16)';
+            ctx.fill();
+            ctx.restore();
+
+            // 2. Corpo Principal do Squishy
+            ctx.save();
+            this.traceSmoothPath(pts);
+
+            ctx.shadowColor = gameState.feverActive ? 'rgba(251, 191, 36, 0.75)' : sq.glowColor;
+            ctx.shadowBlur = gameState.feverActive ? 34 : 24;
+            ctx.shadowOffsetY = 8;
+
+            const grad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R * 1.25);
+            grad.addColorStop(0, sq.primaryColor);
+            grad.addColorStop(0.75, sq.secondaryColor);
+            grad.addColorStop(1, sq.secondaryColor);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.clip();
+
+            this.drawSquishyDetails(sq.id, cx, cy, R);
+            this.drawInnerParticles(cx, cy);
+
+            // Sombreamento interno 3D
+            const innerShadow = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.15);
+            innerShadow.addColorStop(0, 'rgba(0,0,0,0)');
+            innerShadow.addColorStop(1, 'rgba(40, 10, 50, 0.22)');
+            ctx.fillStyle = innerShadow;
+            ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+
+            // Reflexo especular glossy
+            const glossOffset = this.physics.squeezeAmount * 8;
+            ctx.save();
+            ctx.translate(cx - R * 0.36 + glossOffset, cy - R * 0.42 + glossOffset);
+            ctx.rotate(-0.55);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, R * 0.28, R * 0.11, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(R * 0.34, R * 0.04, R * 0.08, R * 0.045, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.restore();
+
+            // 3. Borda externa brilhante
+            ctx.save();
+            this.traceSmoothPath(pts);
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = gameState.feverActive ? 'rgba(253, 224, 71, 0.9)' : 'rgba(255, 255, 255, 0.68)';
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. Recorte central para o Donut
+            if (sq.id === 'glazed-donut') {
+                this.drawDonutHole(cx, cy, R);
+            }
+
+            // 5. Popups flutuantes de Moedas (+R$) e Emojis
+            for (const eff of this.physics.floatingEffects) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, eff.life);
+                if (eff.kind === 'money') {
+                    ctx.font = eff.isFever ? '900 22px Nunito, sans-serif' : '900 18px Nunito, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+                    ctx.strokeText(eff.text, eff.x, eff.y);
+                    ctx.fillStyle = eff.isFever ? '#d97706' : '#059669';
+                    ctx.fillText(eff.text, eff.x, eff.y);
+                } else {
+                    ctx.font = `${eff.size}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(eff.icon, eff.x, eff.y);
+                }
+                ctx.restore();
+            }
+        }
+
+        drawSquishyDetails(id, cx, cy, R) {
+            const ctx = this.ctx;
+            const squishScaleX = 1 + (this.physics.getInterpolatedRadius(0) - R) / (R * 2.5);
+            const squishScaleY = 1 + (this.physics.getInterpolatedRadius(Math.PI / 2) - R) / (R * 2.5);
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(squishScaleX, squishScaleY);
+
+            if (id === 'taba-paw') {
+                ctx.fillStyle = 'rgba(255, 112, 166, 0.8)';
+                ctx.beginPath();
+                ctx.ellipse(0, R * 0.24, R * 0.36, R * 0.27, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const toes = [
+                    { x: -R * 0.46, y: -R * 0.16, rot: -0.35 },
+                    { x: -R * 0.17, y: -R * 0.36, rot: -0.12 },
+                    { x: R * 0.17, y: -R * 0.36, rot: 0.12 },
+                    { x: R * 0.46, y: -R * 0.16, rot: 0.35 }
+                ];
+                for (const t of toes) {
+                    ctx.save();
+                    ctx.translate(t.x, t.y);
+                    ctx.rotate(t.rot);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, R * 0.14, R * 0.19, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.beginPath();
+                    ctx.ellipse(-R * 0.04, -R * 0.06, R * 0.04, R * 0.07, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                    ctx.fillStyle = 'rgba(255, 112, 166, 0.8)';
+                }
+            } else if (id === 'kawaii-bun') {
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.roundRect(-R * 0.76, -R * 0.72, R * 1.52, R * 1.48, R * 0.35);
+                ctx.fill();
+                this.drawKawaiiFace(0, R * 0.05, R, '#78350f');
+            } else if (id === 'glazed-donut') {
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-R * 1.2, R * 0.35, R * 2.4, R * 0.9);
+
+                ctx.fillStyle = '#ff70a6';
+                ctx.beginPath();
+                ctx.moveTo(-R * 1.2, -R * 1.2);
+                ctx.lineTo(R * 1.2, -R * 1.2);
+                ctx.lineTo(R * 1.2, R * 0.32);
+                for (let x = R * 1.2; x >= -R * 1.2; x -= 20) {
+                    const waveY = R * 0.32 + Math.sin(x * 0.08) * 14;
+                    ctx.lineTo(x, waveY);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                const sprinkleColors = ['#fff', '#fde047', '#38bdf8', '#a78bfa', '#4ade80'];
+                for (let i = 0; i < 24; i++) {
+                    const ang = (i / 24) * Math.PI * 2;
+                    const dist = R * (0.48 + (i % 3) * 0.14);
+                    ctx.save();
+                    ctx.translate(Math.cos(ang) * dist, Math.sin(ang) * dist);
+                    ctx.rotate(i * 0.9);
+                    ctx.fillStyle = sprinkleColors[i % sprinkleColors.length];
+                    ctx.beginPath();
+                    ctx.roundRect(-7, -2.5, 14, 5, 2.5);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            } else if (id === 'giant-strawberry') {
+                ctx.fillStyle = '#fde047';
+                for (let row = -2; row <= 3; row++) {
+                    const cols = 4 - Math.abs(row);
+                    for (let c = -cols; c <= cols; c++) {
+                        const sx = c * (R * 0.24) + (row % 2) * 8;
+                        const sy = row * (R * 0.22) + 12;
+                        ctx.beginPath();
+                        ctx.ellipse(sx, sy, 3.5, 6, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.moveTo(-R * 0.65, -R * 0.75);
+                ctx.quadraticCurveTo(-R * 0.3, -R * 0.42, 0, -R * 0.65);
+                ctx.quadraticCurveTo(R * 0.3, -R * 0.42, R * 0.65, -R * 0.75);
+                ctx.lineTo(R * 0.45, -R * 1.1);
+                ctx.lineTo(-R * 0.45, -R * 1.1);
+                ctx.closePath();
+                ctx.fill();
+            } else if (id === 'kawaii-axolotl') {
+                ctx.fillStyle = '#ff4d6d';
+                for (const side of [-1, 1]) {
+                    for (let g = -1; g <= 1; g++) {
+                        ctx.beginPath();
+                        ctx.ellipse(side * R * 0.88, g * R * 0.22 - R * 0.1, R * 0.18, R * 0.08, side * g * 0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                this.drawKawaiiFace(0, R * 0.05, R, '#4a1525');
+            } else if (id === 'swiss-cheese') {
+                const holes = [
+                    { x: -R * 0.28, y: -R * 0.15, r: R * 0.16 },
+                    { x: R * 0.25, y: R * 0.12, r: R * 0.21 },
+                    { x: -R * 0.08, y: R * 0.35, r: R * 0.13 },
+                    { x: R * 0.15, y: -R * 0.32, r: R * 0.11 },
+                    { x: -R * 0.42, y: R * 0.22, r: R * 0.09 }
+                ];
+                for (const h of holes) {
+                    ctx.beginPath();
+                    ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ca8a04';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(h.x + 2, h.y + 3, h.r * 0.82, 0, Math.PI * 2);
+                    ctx.fillStyle = '#a16207';
+                    ctx.fill();
+                }
+            } else if (id === 'jelly-cube') {
+                // Nebulosa cósmica interna
+                const neb = ctx.createRadialGradient(0, 0, R * 0.1, 0, 0, R * 0.9);
+                neb.addColorStop(0, 'rgba(236, 72, 153, 0.45)');
+                neb.addColorStop(0.6, 'rgba(99, 102, 241, 0.35)');
+                neb.addColorStop(1, 'rgba(30, 27, 75, 0.55)');
+                ctx.fillStyle = neb;
+                ctx.fillRect(-R, -R, R * 2, R * 2);
+            }
+
+            ctx.restore();
+        }
+
+        drawKawaiiFace(ox, oy, R, color) {
+            const ctx = this.ctx;
+            const isSqueezed = this.physics.squeezeAmount > 0.28;
+
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+
+            const blushAlpha = 0.35 + this.physics.blushIntensity * 0.45;
+            ctx.fillStyle = `rgba(255, 77, 109, ${blushAlpha})`;
+            ctx.beginPath();
+            ctx.ellipse(ox - R * 0.36, oy + R * 0.12, R * 0.12, R * 0.07, 0, 0, Math.PI * 2);
+            ctx.ellipse(ox + R * 0.36, oy + R * 0.12, R * 0.12, R * 0.07, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = color;
+            if (isSqueezed) {
+                ctx.beginPath();
+                ctx.moveTo(ox - R * 0.32, oy - R * 0.08);
+                ctx.lineTo(ox - R * 0.20, oy);
+                ctx.lineTo(ox - R * 0.32, oy + R * 0.08);
+
+                ctx.moveTo(ox + R * 0.32, oy - R * 0.08);
+                ctx.lineTo(ox + R * 0.20, oy);
+                ctx.lineTo(ox + R * 0.32, oy + R * 0.08);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(ox - R * 0.25, oy, R * 0.07, 0, Math.PI * 2);
+                ctx.arc(ox + R * 0.25, oy, R * 0.07, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(ox - R * 0.27, oy - R * 0.02, R * 0.025, 0, Math.PI * 2);
+                ctx.arc(ox + R * 0.23, oy - R * 0.02, R * 0.025, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            if (isSqueezed) {
+                ctx.arc(ox, oy + R * 0.14, R * 0.06, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                ctx.arc(ox - R * 0.045, oy + R * 0.12, R * 0.045, 0.1, Math.PI - 0.1);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(ox + R * 0.045, oy + R * 0.12, R * 0.045, 0.1, Math.PI - 0.1);
+                ctx.stroke();
+            }
+        }
+
+        drawInnerParticles(cx, cy) {
+            const ctx = this.ctx;
+            for (const p of this.physics.innerParticles) {
+                const px = cx + p.x;
+                const py = cy + p.y;
+
+                if (p.type === 'orbeez') {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(px - p.size * 0.3, py - p.size * 0.3, p.size * 0.32, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                    ctx.fill();
+                    ctx.restore();
+                } else if (p.type === 'galaxy') {
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(p.rot + Math.sin(this.time + p.baseX) * 0.2);
+                    ctx.font = `${p.size}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(p.emoji, 0, 0);
+                    ctx.restore();
+                } else if (p.type === 'glitter') {
+                    const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(this.time * 1.5 + p.phase));
+                    ctx.save();
+                    ctx.globalAlpha = twinkle;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+        }
+
+        drawDonutHole(cx, cy, R) {
+            const ctx = this.ctx;
+            const holeR = R * 0.26 * (1 - this.physics.squeezeAmount * 0.25);
+            ctx.save();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(cx, cy, Math.max(10, holeR), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, Math.max(10, holeR), 0, Math.PI * 2);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.65)';
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. GERENCIADOR DA LOJA, INTERFACE E INTERAÇÃO
+    // ----------------------------------------------------------------------------
+    loadGame();
+
+    const canvas = document.getElementById('canvas-stage');
+    const softBody = new SoftBodySquishy(52);
+    const renderer = new SquishyRenderer(canvas, softBody);
+
+    let activeTab = 'squishies';
+    let isPointerDown = false;
+    let pointerX = 0;
+    let pointerY = 0;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let lastDragRewardTime = 0;
+
+    // Atualiza HUD Superior e Bancada
+    function setTextById(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    }
+
+    function updateHUD() {
+        const earnClick = getEarnPerClick();
+        const earnSec = getPassiveIncomePerSec();
+        const activeSq = getActiveSquishy();
+
+        setTextById('hud-money', formatMoney(gameState.money));
+        setTextById('hud-per-click', formatMoney(earnClick));
+        setTextById('hud-per-sec', `${formatMoney(earnSec)}/s`);
+        setTextById('hud-collection', `${gameState.unlockedSquishies.length} / ${SQUISHY_CATALOG.length}`);
+
+        setTextById('active-emoji', activeSq.emoji);
+        setTextById('active-name', activeSq.name);
+        setTextById('active-badge', activeSq.badge);
+        setTextById('active-desc', activeSq.desc);
+        setTextById('stage-earn-tag', formatMoney(earnClick));
+        setTextById('total-squishes-label', `${gameState.totalSquishes.toLocaleString('pt-BR')} apertos totais`);
+
+        // Atualiza barra e estado do Modo Fever Viral
+        const hypePanel = document.getElementById('hype-panel');
+        const feverBadge = document.getElementById('fever-badge');
+        const hypeBar = document.getElementById('hype-bar');
+        const hypeStatus = document.getElementById('hype-status');
+
+        if (hypePanel && feverBadge && hypeBar && hypeStatus) {
+            if (gameState.feverActive) {
+                hypePanel.classList.add('fever-active');
+                const mult = getFeverMultiplier().toFixed(2).replace('.00', '');
+                feverBadge.textContent = `🔥 FEVER ${mult}x ATIVO!`;
+                feverBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-amber-950 shadow-sm';
+                hypeBar.style.width = `${Math.max(0, gameState.feverTimer)}%`;
+                hypeStatus.textContent = 'CHUVA DE MOEDAS! Continue apertando sem parar!';
+            } else {
+                hypePanel.classList.remove('fever-active');
+                feverBadge.textContent = '🔥 Hype: 1x';
+                feverBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40';
+                hypeBar.style.width = `${Math.min(100, gameState.hype)}%`;
+                hypeStatus.textContent = 'Aperte rápido para ativar o Modo Fever Viral!';
+            }
+        }
+
+        refreshShopButtonsState();
+    }
+
+    // Atualiza apenas o estado habilitado/desabilitado dos botões sem recriar o DOM a cada frame
+    function refreshShopButtonsState() {
+        document.querySelectorAll('[data-buy-squishy]').forEach(btn => {
+            const price = Number(btn.dataset.price);
+            btn.disabled = gameState.money < price;
+        });
+        document.querySelectorAll('[data-buy-upgrade]').forEach(btn => {
+            const cost = Number(btn.dataset.cost);
+            const maxed = btn.dataset.maxed === 'true';
+            btn.disabled = maxed || gameState.money < cost;
+        });
+        document.querySelectorAll('[data-buy-scene]').forEach(btn => {
+            const price = Number(btn.dataset.price);
+            btn.disabled = gameState.money < price;
+        });
+    }
+
+    // Renderiza a aba de Squishies da Loja
+    function renderSquishiesTab() {
+        const container = document.getElementById('tab-content-squishies');
+        container.innerHTML = '';
+
+        SQUISHY_CATALOG.forEach(sq => {
+            const isUnlocked = gameState.unlockedSquishies.includes(sq.id);
+            const isEquipped = gameState.activeSquishyId === sq.id;
+
+            const card = document.createElement('div');
+            card.className = `rounded-2xl p-3 border-2 transition-all flex items-center justify-between gap-2.5 ${
+                isEquipped
+                    ? 'border-pink-500 bg-pink-500/12 shadow-sm'
+                    : isUnlocked
+                        ? 'border-white/60 bg-white/45 dark:bg-white/5'
+                        : 'border-black/5 bg-black/5 opacity-90'
+            }`;
+
+            let actionHtml = '';
+            if (isEquipped) {
+                actionHtml = `
+                    <span class="px-3 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-extrabold shadow-sm">
+                        ✓ Na Bancada
+                    </span>
+                `;
+            } else if (isUnlocked) {
+                actionHtml = `
+                    <button data-equip-squishy="${sq.id}" class="gummy-btn px-3 py-1.5 rounded-xl bg-purple-500 text-white text-xs font-extrabold shadow-sm">
+                        Usar
+                    </button>
+                `;
+            } else {
+                actionHtml = `
+                    <button data-buy-squishy="${sq.id}" data-price="${sq.price}" ${gameState.money < sq.price ? 'disabled' : ''}
+                        class="gummy-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm">
+                        Comprar<br>${formatMoney(sq.price)}
+                    </button>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center text-2xl shadow-inner"
+                         style="background: radial-gradient(circle at 30% 30%, ${sq.primaryColor}, ${sq.secondaryColor});">
+                        ${sq.emoji}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="text-xs sm:text-sm font-extrabold truncate">${sq.name}</h3>
+                        </div>
+                        <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                            Base: ${formatMoney(sq.baseEarn)} / aperto
+                        </div>
+                        <div class="text-[10px] opacity-70 truncate">${sq.badge}</div>
+                    </div>
+                </div>
+                <div class="flex-shrink-0 text-right">
+                    ${actionHtml}
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+        // Listeners de compra e seleção
+        container.querySelectorAll('[data-equip-squishy]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.equipSquishy;
+                gameState.activeSquishyId = id;
+                softBody.setSquishy(getActiveSquishy());
+                soundEngine.playPop(540, 0.15);
+                saveGame();
+                renderSquishiesTab();
+                updateHUD();
+            });
+        });
+
+        container.querySelectorAll('[data-buy-squishy]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.buySquishy;
+                const sq = SQUISHY_CATALOG.find(s => s.id === id);
+                if (!sq || gameState.money < sq.price) return;
+
+                gameState.money -= sq.price;
+                gameState.unlockedSquishies.push(sq.id);
+                gameState.activeSquishyId = sq.id;
+                softBody.setSquishy(sq);
+                softBody.spawnMoneyPopup(softBody.centerX, softBody.centerY - 30, 'NOVO SQUISHY! 🎉', true);
+
+                soundEngine.playCashRegister();
+                saveGame();
+                renderSquishiesTab();
+                updateHUD();
+            });
+        });
+    }
+
+    // Renderiza a aba de Upgrades Tycoon
+    function renderUpgradesTab() {
+        const container = document.getElementById('tab-content-upgrades');
+        container.innerHTML = '';
+
+        UPGRADE_CATALOG.forEach(upg => {
+            const lvl = gameState.upgrades[upg.id] || 0;
+            const isMaxed = lvl >= upg.maxLevel;
+            const cost = getUpgradeCost(upg);
+
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl p-3 border-2 border-white/60 bg-white/45 dark:bg-white/5 flex items-center justify-between gap-2.5';
+
+            card.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl flex-shrink-0 bg-gradient-to-br from-amber-200 to-pink-200 flex items-center justify-center text-xl shadow-inner">
+                        ${upg.icon}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="text-xs sm:text-sm font-extrabold truncate">${upg.name}</h3>
+                            <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300">
+                                Nv. ${lvl}/${upg.maxLevel}
+                            </span>
+                        </div>
+                        <p class="text-[11px] opacity-75 leading-snug mt-0.5">${upg.desc}</p>
+                    </div>
+                </div>
+                <div class="flex-shrink-0">
+                    <button data-buy-upgrade="${upg.id}" data-cost="${cost}" data-maxed="${isMaxed}" ${isMaxed || gameState.money < cost ? 'disabled' : ''}
+                        class="gummy-btn px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm text-center min-w-[82px]">
+                        ${isMaxed ? 'MÁXIMO' : `Melhorar<br>${formatMoney(cost)}`}
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+        container.querySelectorAll('[data-buy-upgrade]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.buyUpgrade;
+                const upg = UPGRADE_CATALOG.find(u => u.id === id);
+                if (!upg) return;
+                const lvl = gameState.upgrades[id] || 0;
+                const cost = getUpgradeCost(upg);
+                if (lvl >= upg.maxLevel || gameState.money < cost) return;
+
+                gameState.money -= cost;
+                gameState.upgrades[id] = lvl + 1;
+
+                soundEngine.playCashRegister();
+                softBody.spawnMoneyPopup(softBody.centerX, softBody.centerY - 30, 'UPGRADE! ⚡', true);
+                saveGame();
+                renderUpgradesTab();
+                updateHUD();
+            });
+        });
+    }
+
+    // Renderiza a aba de Cenários da Loja
+    function renderScenesTab() {
+        const container = document.getElementById('tab-content-scenes');
+        container.innerHTML = '';
+
+        SCENE_CATALOG.forEach(sc => {
+            const isUnlocked = gameState.unlockedScenes.includes(sc.id);
+            const isEquipped = gameState.activeSceneId === sc.id;
+
+            const card = document.createElement('div');
+            card.className = `rounded-2xl p-3 border-2 flex items-center justify-between gap-2.5 ${
+                isEquipped
+                    ? 'border-pink-500 bg-pink-500/12'
+                    : 'border-white/60 bg-white/45 dark:bg-white/5'
+            }`;
+
+            let btnHtml = '';
+            if (isEquipped) {
+                btnHtml = `<span class="px-3 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-extrabold">✓ Ativo</span>`;
+            } else if (isUnlocked) {
+                btnHtml = `<button data-equip-scene="${sc.id}" class="gummy-btn px-3 py-1.5 rounded-xl bg-purple-500 text-white text-xs font-extrabold">Aplicar</button>`;
+            } else {
+                btnHtml = `<button data-buy-scene="${sc.id}" data-price="${sc.price}" ${gameState.money < sc.price ? 'disabled' : ''}
+                    class="gummy-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold">
+                    Comprar<br>${formatMoney(sc.price)}
+                </button>`;
+            }
+
+            card.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl flex-shrink-0 bg-white/70 flex items-center justify-center text-2xl shadow-inner">
+                        ${sc.icon}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="text-xs sm:text-sm font-extrabold truncate">${sc.name}</h3>
+                        </div>
+                        <span class="inline-block text-[10px] font-extrabold text-pink-600 dark:text-pink-300 bg-pink-500/10 px-1.5 py-0.5 rounded">
+                            ${sc.bonusText}
+                        </span>
+                        <p class="text-[11px] opacity-75 truncate mt-0.5">${sc.desc}</p>
+                    </div>
+                </div>
+                <div class="flex-shrink-0">${btnHtml}</div>
+            `;
+
+            container.appendChild(card);
+        });
+
+        container.querySelectorAll('[data-equip-scene]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.equipScene;
+                applyScene(id);
+                soundEngine.playPop(500, 0.14);
+                saveGame();
+                renderScenesTab();
+                updateHUD();
+            });
+        });
+
+        container.querySelectorAll('[data-buy-scene]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.buyScene;
+                const sc = SCENE_CATALOG.find(s => s.id === id);
+                if (!sc || gameState.money < sc.price) return;
+
+                gameState.money -= sc.price;
+                gameState.unlockedScenes.push(sc.id);
+                applyScene(sc.id);
+                soundEngine.playCashRegister();
+                saveGame();
+                renderScenesTab();
+                updateHUD();
+            });
+        });
+    }
+
+    function applyScene(sceneId) {
+        gameState.activeSceneId = sceneId;
+        document.body.className = `${sceneId} min-h-screen lg:h-screen flex flex-col lg:overflow-hidden`;
+    }
+
+    // Recompensa por apertar o squishy
+    function rewardSquish(x, y, fraction = 1) {
+        const earn = Math.max(1, Math.round(getEarnPerClick() * fraction));
+        gameState.money += earn;
+        gameState.totalEarned += earn;
+        gameState.totalSquishes += 1;
+
+        // Sobe barra de Hype Viral
+        if (!gameState.feverActive) {
+            const hypeGain = (gameState.activeSceneId === 'scene-studio' ? 6.5 : 5.2) * fraction;
+            gameState.hype = Math.min(100, gameState.hype + hypeGain);
+            if (gameState.hype >= 100) {
+                gameState.feverActive = true;
+                gameState.feverTimer = 100;
+                soundEngine.playCashRegister();
+            }
+        }
+
+        softBody.spawnMoneyPopup(x, y, `+${formatMoney(earn)}`, gameState.feverActive);
+        updateHUD();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. EVENTOS DE TOQUE / MOUSE NA BANCADA E CONTROLES DE UI
+    // ----------------------------------------------------------------------------
+    function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        // Considera object-fit: contain para mapear exatamente ao espaço lógico 640x440
+        const aspectStage = STAGE_WIDTH / STAGE_HEIGHT;
+        const aspectRect = rect.width / Math.max(1, rect.height);
+
+        let drawWidth = rect.width;
+        let drawHeight = rect.height;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (aspectRect > aspectStage) {
+            drawWidth = rect.height * aspectStage;
+            offsetX = (rect.width - drawWidth) / 2;
+        } else {
+            drawHeight = rect.width / aspectStage;
+            offsetY = (rect.height - drawHeight) / 2;
+        }
+
+        const normX = (clientX - rect.left - offsetX) / Math.max(1, drawWidth);
+        const normY = (clientY - rect.top - offsetY) / Math.max(1, drawHeight);
+
+        return {
+            x: normX * STAGE_WIDTH,
+            y: normY * STAGE_HEIGHT
+        };
+    }
+
+    function onPointerDown(e) {
+        if (e.cancelable) e.preventDefault();
+        const pos = getCanvasCoords(e);
+        isPointerDown = true;
+        pointerX = pos.x;
+        pointerY = pos.y;
+        lastPointerX = pos.x;
+        lastPointerY = pos.y;
+
+        const hit = softBody.applySquishForce(pos.x, pos.y, 0, 0, true);
+        if (hit) {
+            soundEngine.playSquish(softBody.currentSquishy.soundType, 0.8, 0.65);
+            rewardSquish(pos.x, pos.y, 1);
+            document.getElementById('stage-hint').style.opacity = '0.35';
+        }
+    }
+
+    function onPointerMove(e) {
+        if (!isPointerDown) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getCanvasCoords(e);
+        const dx = pos.x - lastPointerX;
+        const dy = pos.y - lastPointerY;
+        const dist = Math.hypot(dx, dy);
+
+        pointerX = pos.x;
+        pointerY = pos.y;
+        lastPointerX = pos.x;
+        lastPointerY = pos.y;
+
+        const hit = softBody.applySquishForce(pos.x, pos.y, dx, dy, true);
+        if (hit && dist > 3) {
+            soundEngine.playSquish(softBody.currentSquishy.soundType, 0.6, Math.min(1, dist / 24));
+            const now = performance.now();
+            // Massagem contínua rende moedas extras a cada 180ms
+            if (now - lastDragRewardTime > 180) {
+                lastDragRewardTime = now;
+                rewardSquish(pos.x, pos.y, 0.5);
+            }
+        }
+    }
+
+    function onPointerUp() {
+        if (isPointerDown && softBody.squeezeAmount > 0.45) {
+            soundEngine.playPop(360 + Math.random() * 140, 0.09);
+        }
+        isPointerDown = false;
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    // Botão Apertaço
+    document.getElementById('btn-super-squish').addEventListener('click', () => {
+        const ang = Math.random() * Math.PI * 2;
+        const px = softBody.centerX + Math.cos(ang) * (FIXED_BASE_RADIUS * 0.55);
+        const py = softBody.centerY + Math.sin(ang) * (FIXED_BASE_RADIUS * 0.55);
+        softBody.applySquishForce(px, py, 0, 0, true);
+        soundEngine.playSquish(softBody.currentSquishy.soundType, 0.9, 0.8);
+        rewardSquish(px, py, 1);
+    });
+
+    // Alternância de Abas da Loja
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeTab = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                if (b.dataset.tab === activeTab) {
+                    b.className = 'tab-btn gummy-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-sm';
+                } else {
+                    b.className = 'tab-btn gummy-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold opacity-75 hover:opacity-100';
+                }
+            });
+
+            document.getElementById('tab-content-squishies').classList.toggle('hidden', activeTab !== 'squishies');
+            document.getElementById('tab-content-upgrades').classList.toggle('hidden', activeTab !== 'upgrades');
+            document.getElementById('tab-content-scenes').classList.toggle('hidden', activeTab !== 'scenes');
+
+            if (activeTab === 'squishies') renderSquishiesTab();
+            if (activeTab === 'upgrades') renderUpgradesTab();
+            if (activeTab === 'scenes') renderScenesTab();
+        });
+    });
+
+    // Áudio Mute/Unmute
+    document.getElementById('btn-audio').addEventListener('click', (e) => {
+        const muted = soundEngine.toggleMute();
+        e.currentTarget.textContent = muted ? '🔇' : '🔊';
+    });
+
+    // Iniciar jogo a partir da tela inicial
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+        soundEngine.ensureContext();
+        soundEngine.playPop(580, 0.14);
+        const startScreen = document.getElementById('start-screen');
+        startScreen.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+            startScreen.classList.add('hidden');
+        }, 280);
+    });
+
+    // Modal de Reset
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        localStorage.removeItem(SAVE_KEY);
+        gameState = {
+            money: 0,
+            totalEarned: 0,
+            totalSquishes: 0,
+            unlockedSquishies: ['kawaii-bun'],
+            activeSquishyId: 'kawaii-bun',
+            upgrades: { squeezePower: 0, autoFollowers: 0, viralFever: 0, vipShowcase: 0 },
+            unlockedScenes: ['scene-pastel'],
+            activeSceneId: 'scene-pastel',
+            hype: 0,
+            feverActive: false,
+            feverTimer: 0
+        };
+        applyScene('scene-pastel');
+        softBody.setSquishy(getActiveSquishy());
+        renderSquishiesTab();
+        renderUpgradesTab();
+        renderScenesTab();
+        updateHUD();
+        document.getElementById('reset-modal').classList.add('hidden');
+    });
+
+    // ----------------------------------------------------------------------------
+    // 8. LOOPS DE FÍSICA (60FPS) & ECONOMIA PASSIVA (1s)
+    // ----------------------------------------------------------------------------
+    // 8. LOOPS DE FÍSICA (60FPS COM CLAMP DE DT) & ECONOMIA PASSIVA (1s)
+    // ----------------------------------------------------------------------------
+    let lastFrameTime = performance.now();
+
+    function mainLoop(now) {
+        const rawDt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+        const dt = Math.min(0.033, Math.max(0.004, rawDt || 0.016));
+
+        if (isPointerDown) {
+            softBody.applySquishForce(pointerX, pointerY, 0, 0, true);
+        }
+
+        // Decaimento gradual do Hype ou contagem regressiva do Fever Mode
+        if (gameState.feverActive) {
+            const durationFactor = 1 / (1 + gameState.upgrades.viralFever * 0.15);
+            gameState.feverTimer -= 0.28 * durationFactor * (dt / 0.016667);
+            if (gameState.feverTimer <= 0) {
+                gameState.feverActive = false;
+                gameState.hype = 0;
+                updateHUD();
+            } else {
+                document.getElementById('hype-bar').style.width = `${Math.max(0, gameState.feverTimer)}%`;
+            }
+        } else if (gameState.hype > 0 && !isPointerDown) {
+            gameState.hype = Math.max(0, gameState.hype - 0.12 * (dt / 0.016667));
+            document.getElementById('hype-bar').style.width = `${gameState.hype}%`;
+        }
+
+        softBody.update(isPointerDown, dt);
+        renderer.render();
+        requestAnimationFrame(mainLoop);
+    }
+
+    // Tick de renda passiva (Seguidores ASMR) e auto-save a cada 1 segundo
+    setInterval(() => {
+        const passive = getPassiveIncomePerSec();
+        if (passive > 0) {
+            gameState.money += passive;
+            gameState.totalEarned += passive;
+            softBody.spawnMoneyPopup(
+                softBody.centerX + (Math.random() - 0.5) * 90,
+                softBody.centerY - FIXED_BASE_RADIUS * 0.75,
+                `+${formatMoney(passive)} 📱`,
+                false
+            );
+            updateHUD();
+        }
+        saveGame();
+    }, 1000);
+
+    window.onload = function () {
+        applyScene(gameState.activeSceneId);
+        renderer.initResolution();
+        softBody.setSquishy(getActiveSquishy());
+        renderSquishiesTab();
+        renderUpgradesTab();
+        renderScenesTab();
+        updateHUD();
+        lastFrameTime = performance.now();
+        requestAnimationFrame(mainLoop);
+    };
+    </script>
+</body>
+</html>
